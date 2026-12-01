@@ -1,0 +1,6 @@
+# GameTable: SPI0 für die LED-Matrix, SPI1 für die Statusanzeige (CS auf GPIO18),
+# fester Core-Takt für ein stabiles SPI-Timing, analoger Klinkenausgang für den Ton
+dtparam=spi=on
+dtoverlay=spi1-1cs
+core_freq=250
+dtparam=audio=on

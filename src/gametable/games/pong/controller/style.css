@@ -1,0 +1,44 @@
+.pong { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+
+.pong-head { display: flex; align-items: center; gap: 10px; }
+.pong-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--me); flex: none; }
+.pong-title { flex: 1; font-weight: 600; }
+.pong-lives { color: var(--me); letter-spacing: .15em; font-size: 18px; }
+
+/* Schieberegler: ganze Fläche ist greifbar, der Griff ist so breit wie der Schläger */
+.pong-track {
+  position: relative; flex: 1; min-height: 34dvh; cursor: pointer;
+  border-radius: 18px; background: var(--plate);
+  border: 2px solid color-mix(in srgb, var(--me) 40%, transparent);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pong-track:focus-visible { outline: 2px solid var(--me); outline-offset: 2px; }
+.pong-rail {
+  position: absolute; left: 6%; right: 6%; top: 50%; height: 6px; transform: translateY(-50%);
+  border-radius: 3px; background: color-mix(in srgb, var(--me) 25%, var(--line));
+}
+.pong-thumb {
+  position: absolute; top: 12%; bottom: 12%; width: calc(var(--share) * 100%);
+  border-radius: 14px; background: color-mix(in srgb, var(--me) 70%, var(--plate));
+  box-shadow: 0 0 0 2px var(--me) inset, 0 4px 14px #0007;
+  transition: background .1s;
+}
+.pong-track.on .pong-thumb { background: var(--me); }
+.pong-track.dead { opacity: .3; pointer-events: none; }
+
+.pong-hint { margin: 0; font-size: 13px; color: var(--muted, #a7afc4); text-align: center; }
+.pong-out { text-align: center; padding: 10px; border-radius: 10px; background: var(--plate-2); }
+.pong-out[hidden] { display: none; }
+
+.pong-ctrl { border: 1px solid var(--line); border-radius: 8px; background: var(--plate); color: inherit; font: inherit; font-size: 12px; padding: 6px 8px; cursor: pointer; }
+
+/* Option Daumen: keine Schiene, die ganze Fläche ist der Joystick */
+.pong-joy-hint { display: none; position: absolute; inset: 0; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--muted, #a7afc4); pointer-events: none; }
+.pong-track[data-ctrl="thumb"] .pong-joy-hint { display: flex; }
+.pong-track[data-ctrl="thumb"] .pong-rail, .pong-track[data-ctrl="thumb"] .pong-thumb { display: none; }
+.pong-ring {
+  position: absolute; width: 112px; height: 112px; transform: translate(-50%, -50%); pointer-events: none;
+  border-radius: 50%; border: 2px solid color-mix(in srgb, var(--me) 60%, transparent);
+}
+.pong-ring[hidden] { display: none; }
+.pong-knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%; background: var(--me); transform: translate(-50%, -50%); }

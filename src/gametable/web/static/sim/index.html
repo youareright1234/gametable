@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameTable Simulator</title>
+  <link rel="stylesheet" href="/static/sim/sim.css">
+</head>
+<body>
+  <header>
+    <h1>GameTable Simulator</h1>
+    <div class="tools">
+      <button id="sound" class="sound" aria-pressed="false">🔇 Ton aus</button>
+      <span id="conn" class="conn off">getrennt</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="table">
+      <div class="edge edge-n">N</div>
+      <div class="north">
+        <span class="lamp" aria-label="Feld 1"></span><span class="lamp" aria-label="Feld 2"></span>
+        <canvas id="status" aria-label="Statusanzeige 32×8"></canvas>
+        <span class="lamp" aria-label="Feld 3"></span><span class="lamp" aria-label="Feld 4"></span>
+      </div>
+      <canvas id="matrix" aria-label="LED-Matrix"></canvas>
+      <div class="edge edge-s">S</div>
+    </div>
+  </main>
+
+  <section id="net" class="net" hidden>
+    <div class="net-head"><strong>Netzwerk</strong> <span id="net-mode" class="conn"></span>
+      <span id="net-fake" class="net-tag">simuliert</span></div>
+    <div id="net-info" class="net-info"></div>
+    <div id="net-buttons" class="net-buttons">
+      <button data-ev="wifi_lost">WLAN verloren</button>
+      <button data-ev="wifi_back">WLAN wieder da</button>
+      <button data-ev="forget_all">Bekannte WLANs vergessen</button>
+      <button data-ev="restart">Neustart</button>
+      <a href="/portal" target="_blank">Portal öffnen ↗</a>
+    </div>
+  </section>
+
+  <footer>
+    <span id="info">–</span>
+  </footer>
+
+  <script src="/static/sim/sim.js"></script>
+</body>
+</html>

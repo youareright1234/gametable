@@ -1,0 +1,29 @@
+.trm { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+
+.trm-head { display: flex; gap: 8px; }
+.trm-box { flex: 1; background: var(--plate); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.trm-box[hidden] { display: none; }
+.trm-k { font-size: 12px; color: var(--muted, #a7afc4); }
+.trm-v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trm-score { color: var(--me); }
+
+/* Der ganze Bildschirm ist der Knopf */
+.trm-pad {
+  flex: 1; min-height: 50dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 16px; text-align: center; cursor: pointer;
+  background: var(--plate); border-radius: 18px; border: 2px solid color-mix(in srgb, var(--me) 40%, transparent);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.trm-pad.mine { background: color-mix(in srgb, var(--me) 28%, var(--plate)); border-color: var(--me); }
+.trm-pad.hit { animation: trm-hit .2s ease-out; }
+@keyframes trm-hit { from { background: var(--me); } }
+.trm-pad.dead { opacity: .4; }
+.trm-big { font-size: 26px; font-weight: 700; }
+.trm-small { color: var(--muted, #a7afc4); }
+
+.trm-table { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.trm-table li { display: flex; align-items: center; gap: 8px; }
+.trm-table li.me { font-weight: 700; }
+.trm-table li.out { opacity: .45; }
+.trm-table b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.trm-c { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }

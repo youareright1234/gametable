@@ -1,0 +1,21 @@
+[Unit]
+Description=GameTable netd (WLAN, Hotspot, Captive-Portal)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+# root, weil nmcli Verbindungen anlegt und den Hotspot startet; verwaltet nur wlan0
+User=root
+Environment=GAMETABLE_CONFIG=/etc/gametable/config.toml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/gametable/venv/bin/python -m gametable.netd
+# /run/gametable/netd.sock, Gruppe gametable (Modus 0660, setzt netd selbst)
+RuntimeDirectory=gametable
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=3
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target

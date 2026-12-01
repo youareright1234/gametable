@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>GameTable WLAN</title>
+  <link rel="stylesheet" href="/static/shell.css">
+  <link rel="stylesheet" href="/static/portal/portal.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="/static/logo.svg" alt="GameTable"></div>
+    <div id="mode" class="pill wait">…</div>
+  </header>
+
+  <main class="view">
+    <div id="error" class="banner error" hidden></div>
+
+    <!-- Einrichtungs-Hotspot: WLAN wählen, Offline spielen -->
+    <section id="sec-setup" hidden>
+      <div class="card">
+        <div class="label">Mit welchem WLAN soll sich der Tisch verbinden?</div>
+        <ul id="networks" class="nets"></ul>
+        <p id="scan-age" class="hint"></p>
+        <form id="connect" class="connect" hidden autocomplete="off">
+          <label class="label" for="ssid">WLAN-Name</label>
+          <input id="ssid" class="input" maxlength="32" autocapitalize="off" spellcheck="false" required>
+          <label class="label" for="psk">Passwort <span id="psk-hint" class="hint"></span></label>
+          <div class="pw">
+            <input id="psk" class="input" type="password" maxlength="63" autocapitalize="off" spellcheck="false">
+            <button type="button" id="show-psk" class="btn small" aria-label="Passwort zeigen">👁</button>
+          </div>
+          <p class="hint">Danach verliert dein Handy das WLAN „<span class="ap"></span>“. Kommt der Tisch nicht zurück,
+            ist er verbunden – die neue Adresse steht auf der Anzeige. Bei einem Fehler startet der Hotspot neu.</p>
+          <button class="btn big primary" type="submit">Verbinden</button>
+        </form>
+        <button id="manual" class="btn small" type="button">Anderes WLAN eingeben</button>
+      </div>
+      <div class="row">
+        <button id="rescan" class="btn" type="button">Neu scannen</button>
+        <button id="offline" class="btn" type="button">Offline spielen</button>
+      </div>
+      <p class="hint">„Neu scannen“ unterbricht den Hotspot für einige Sekunden. „Offline spielen“: der Tisch bleibt
+        im eigenen WLAN „<span class="ap"></span>“, alle spielen ohne Internet.</p>
+    </section>
+
+    <!-- Offline-Modus -->
+    <section id="sec-offline" hidden>
+      <div class="card">
+        <p><strong>Offline-Modus.</strong> Handys verbinden sich mit dem WLAN „<span class="ap"></span>“ und spielen ohne Internet.</p>
+        <div id="offline-webview" class="stack" hidden></div>
+        <a id="offline-go" class="btn big primary" href="/">Zum Tisch</a>
+      </div>
+    </section>
+
+    <!-- Online -->
+    <section id="sec-online" hidden>
+      <div class="card">
+        <p>Verbunden mit <strong id="online-ssid"></strong> · <span id="online-ip"></span></p>
+        <a class="btn big primary" href="/">Zum Tisch</a>
+      </div>
+    </section>
+
+    <!-- Übergänge -->
+    <section id="sec-busy" class="center" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="busy-text"></p>
+    </section>
+
+    <!-- Admin: WLAN einrichten / wechseln (PIN) -->
+    <section id="sec-admin" hidden>
+      <div class="card">
+        <div class="label" id="admin-title">WLAN einrichten</div>
+        <p class="hint" id="admin-hint"></p>
+        <div class="row">
+          <button id="pin-show" class="btn" type="button">PIN auf der Anzeige zeigen</button>
+        </div>
+        <div class="pw">
+          <input id="pin" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN">
+          <button id="admin-go" class="btn" type="button">Weiter</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/static/portal/portal.js"></script>
+</body>
+</html>

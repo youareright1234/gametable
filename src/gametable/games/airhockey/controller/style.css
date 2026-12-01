@@ -1,0 +1,33 @@
+.ahk { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+
+.ahk-head { display: flex; align-items: center; gap: 12px; background: var(--plate); border-radius: 12px; padding: 8px 12px; }
+.ahk-score { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; gap: 6px; }
+.ahk-me { color: var(--me); }
+.ahk-sep { color: var(--muted, #a7afc4); }
+.ahk-info { flex: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.ahk-opp-name { font-size: 13px; color: var(--muted, #a7afc4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ahk-time { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Die eigene Tischhälfte: oben Mittellinie, unten das eigene Tor */
+.ahk-pad {
+  position: relative; flex: 1; min-height: 50dvh; cursor: crosshair; overflow: hidden;
+  background: color-mix(in srgb, var(--me) 12%, var(--plate)); border-radius: 14px;
+  border: 2px solid color-mix(in srgb, var(--me) 40%, transparent);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.ahk-mid {
+  position: absolute; left: 0; right: 0; top: 0; padding-top: 6px; text-align: center; font-size: 12px;
+  color: var(--muted, #a7afc4); border-top: 3px dashed color-mix(in srgb, var(--me) 50%, var(--line)); pointer-events: none;
+}
+.ahk-goal {
+  position: absolute; bottom: 0; height: 8px; left: calc((1 - var(--goal)) * 50%); width: calc(var(--goal) * 100%);
+  background: var(--me); border-radius: 6px 6px 0 0; pointer-events: none;
+}
+.ahk-dot {
+  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); pointer-events: none;
+  border-radius: 50%; background: color-mix(in srgb, var(--me) 70%, var(--plate));
+  box-shadow: 0 0 0 3px var(--me) inset, 0 4px 14px #0007;
+}
+.ahk-pad.on .ahk-dot { background: var(--me); }
+
+.ahk-hint { margin: 0; font-size: 13px; color: var(--muted, #a7afc4); text-align: center; }

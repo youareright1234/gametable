@@ -1,0 +1,79 @@
+# Produktivbetrieb: echte Hardware, Port 80.
+# Die Backends "ws281x", "luma" und "device" folgen in Phase 4.
+
+[matrix]
+backends = ["ws281x"]
+width = 14
+height = 11
+serpentine = "rows"            # Zeile 0 entlang der Nordkante, dann Schlangenlinie (bestätigt)
+origin = "top_right"            # LED 0 sitzt in der Ecke N/O (am Tisch mit led_test.py orient bestimmt)
+brightness = 0.3
+max_brightness = 0.8            # harte Obergrenze; die eigentliche Grenze ist power_budget_a
+gamma = 2.2
+power_budget_a = 7.5            # 10-A-Netzteil nur für die LEDs (Pi und Statusanzeige eigene Versorgung), ARCHITECTURE.md 9.2
+spi_device = "/dev/spidev0.0"
+color_order = "GRB"            # WS2812B
+spi_bits = 4                   # SPI-Bits pro Datenbit: 4 → 3,2 MHz (0-Bit ≈ 320 ns)
+reset_us = 300                 # Low-Pegel VOR und NACH jedem Frame
+# Spielerfelder an der Nordkante: 4 × 2 LEDs hinter der letzten Matrix-LED (LED 154–161)
+# Feld 1–4 von links nach rechts gehört zur Spielernummer 1–4, die Punkte auf der Statusanzeige ebenso
+lamp_chain = [0, 1, 2, 3]          # Paar i der Kette liegt an Position lamp_chain[i] (am Tisch bestätigt)
+lamp_leds = 2                      # LEDs je Feld, 0 = keine Felder verbaut
+lamp_columns = [[0, 1], [2, 3], [10, 11], [12, 13]]   # Matrixspalten unter den Feldern (Leerlauf-Animation)
+margin = 60                        # ungenutzte Matrixfläche neben dem Spielfeld schwach weiß (0 = aus)
+
+[status]
+backends = ["max7219"]           # eigener Treiber über spidev (ohne luma)
+spi_port = 1
+spi_device = 0
+speed_hz = 1000000
+cascaded = 4
+rotate = 0                     # Ausrichtung je Modul: 0/90/180/270  ┐ mit
+mirror = false                 # Module horizontal spiegeln          │ tools/status_test.py orient
+reverse = true                 # Modulreihenfolge umdrehen (am Tisch mit status_test.py orient bestimmt)
+flip = false                   # ganze Anzeige 180°, lesbar von der Gegenseite
+contrast = 2
+fps = 20
+
+[audio]
+backends = ["device"]           # pygame.mixer, analoger Klinkenausgang
+alsa_device = "Headphones"     # Teil des Gerätenamens (bcm2835 Headphones)
+buffer = 512                   # kleiner Puffer = geringe Latenz; bei Knacksern erhöhen
+volume = 0.8
+
+[netd]
+mode = "socket"                # echter netd-Dienst (gametable-netd.service)
+socket = "/run/gametable/netd.sock"
+ap_ssid = "GameTable"           # muss zum gedruckten WLAN-QR-Code passen
+connect_timeout_s = 30
+lost_timeout_s = 20
+
+[admin]
+# pin = "1234"                  # feste PIN; ohne Eintrag wird bei Bedarf eine PIN auf der Statusanzeige gezeigt
+pin_show_s = 60
+session_min = 30                # so lange gilt eine Admin-Anmeldung
+power = "systemctl"           # über polkit-Regel (deploy/polkit), ohne Root-Rechte
+settings_file = "/var/lib/gametable/settings.json"
+
+[lobby]
+grace_s = 60                   # so lange wartet ein laufendes Spiel auf einen Getrennten (dann KI/Pause-Ende)
+lobby_grace_s = 900            # so lange bleibt ein Getrennter in der Lobby (Nummer und Farbe bleiben)
+heartbeat_timeout_s = 6        # Client sendet alle 2 s ping; nach 6 s Stille gilt er als getrennt
+max_spectators = 8
+
+[demo]
+# Spiele-Demo, wenn niemand am Tisch ist (Admin-Seite → „Spiele-Demo“ überschreibt und speichert)
+enabled = true
+wait_min = 15                  # so viele Minuten muss der Tisch leer stehen
+duration_s = 45                # Dauer je Spiel
+gap_s = 60                     # Animationen zwischen zwei Spielen
+
+[attract]
+# Animationen im Leerlauf (Admin-Seite → „Animationen“ überschreibt und speichert)
+enabled = ["plasma", "fire", "rain", "stars", "life", "radar", "balls"]
+interval_s = 60                # Wechsel alle 60 s (mindestens 5)
+shuffle = false                # true = zufällige Reihenfolge
+
+[web]
+host = "0.0.0.0"
+port = 80

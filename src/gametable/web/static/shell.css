@@ -1,0 +1,268 @@
+:root {
+  /* Leuchttisch: die Fläche ist die unbeleuchtete Tischplatte, Farbe kommt von den Spielern */
+  --ink: #090b12;
+  --plate: #141824;
+  --plate-2: #1f2536;
+  --line: #2f3750;
+  --text: #f2f4fa;
+  --muted: #a7afc4;
+  --ok: #4ade80;
+  --warn: #ffc53d;
+  --bad: #ff6257;
+  --me: #32d2e6;              /* eigene Spielerfarbe, setzt die Lobby */
+  --bg: var(--ink);
+  --card: var(--plate);
+  --accent: var(--me);
+  --radius: 10px;
+}
+
+@font-face { font-family: Lexend; font-weight: 400; font-display: swap; src: url("/static/fonts/lexend-400.woff2") format("woff2"); }
+@font-face { font-family: Lexend; font-weight: 600; font-display: swap; src: url("/static/fonts/lexend-600.woff2") format("woff2"); }
+@font-face { font-family: Lexend; font-weight: 800; font-display: swap; src: url("/static/fonts/lexend-800.woff2") format("woff2"); }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; background: var(--ink); color: var(--text); }
+
+body {
+  font: 400 16px/1.45 Lexend, system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  /* ausgeschaltete LEDs */
+  background-image: radial-gradient(circle at center, #171c2b 1.6px, transparent 2px);
+  background-size: 18px 18px;
+  background-attachment: fixed;
+}
+
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+  background: var(--ink);
+}
+.brand img { display: block; height: 16px; width: auto; }
+
+.pill { font-size: 13px; padding: 3px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; color: var(--muted); background: var(--plate); text-decoration: none; }
+.pill.ok { color: var(--ok); }
+.pill.wait { color: var(--warn); }
+.pill.bad { color: var(--bad); }
+
+main { max-width: 520px; margin: 0 auto; padding: 8px 16px 24px; }
+.view { display: flex; flex-direction: column; gap: 14px; }
+.view[hidden] { display: none; }
+.view.center { align-items: center; text-align: center; padding-top: 18vh; color: var(--muted); }
+.view.center h2 { color: var(--text); margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+
+svg.dots { display: block; fill: currentColor; height: 100%; width: auto; }
+
+.card { background: var(--plate); border-radius: var(--radius); padding: 14px; }
+.label { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: block; }
+.hint { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+h2.section { font-size: 17px; font-weight: 600; margin: 8px 0 -4px; }
+
+.input {
+  width: 100%; font: inherit; font-size: 18px; color: var(--text);
+  background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+}
+
+.btn {
+  font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
+  background: var(--plate-2); border: 0; border-radius: 8px; padding: 10px 14px; min-height: 48px;
+}
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary { background: var(--me); color: var(--ink); }
+.btn.big { width: 100%; font-size: 19px; font-weight: 800; min-height: 64px; }
+.btn.small { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.btn.leave { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+a.btn.rate { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+.banner { border-radius: var(--radius); padding: 12px 14px; background: var(--plate-2); }
+.banner[hidden] { display: none; }
+.banner.warn { background: color-mix(in srgb, var(--bad) 28%, var(--plate)); }
+
+/* Startseite */
+.hero { padding: 7vh 0 10px; display: flex; flex-direction: column; gap: 18px; }
+.hero img { width: 100%; height: auto; display: block; }
+.hero p { margin: 0; font-size: 19px; }
+.hero .hint { font-size: 15px; margin: 0; }
+
+/* Spielerplakette: das eine große Element, Fläche in der eigenen Farbe */
+.plate {
+  --on: var(--ink);
+  background: var(--me); color: var(--on); border-radius: 14px; padding: 18px;
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center;
+}
+.plate-number { height: 86px; grid-row: span 2; }
+.plate-role { font-size: 14px; font-weight: 600; }
+.plate .input {
+  background: transparent; color: var(--on); border: 0; border-bottom: 2px solid var(--on); border-radius: 0;
+  padding: 2px 0; font-size: 24px; font-weight: 800;
+}
+.plate .input:focus-visible { outline-color: var(--on); }
+.plate.watching { background: var(--plate); color: var(--text); --on: var(--text); }
+
+/* Farbauswahl */
+.swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.swatch { aspect-ratio: 1; border-radius: 6px; border: 0; cursor: pointer; padding: 0; min-width: 0; }
+.swatch.mine { outline: 3px solid var(--text); outline-offset: 2px; }
+.swatch.taken { opacity: .2; cursor: not-allowed; }
+
+/* Die vier Spielerfelder, angeordnet wie an der Nordkante des Tisches */
+.fields { display: grid; grid-template-columns: repeat(2, 1fr) .55fr repeat(2, 1fr); gap: 6px; align-items: stretch; }
+.field {
+  font: inherit; color: var(--text); background: var(--plate); border: 0; border-top: 6px solid var(--line);
+  border-radius: 6px; padding: 8px 4px; min-height: 92px; cursor: pointer; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+}
+.field .num { height: 22px; color: var(--muted); }
+.field .who { font-size: 13px; font-weight: 600; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.field .tag { font-size: 11px; color: var(--muted); line-height: 1.2; }
+.field.taken { cursor: default; border-top-color: var(--c); }
+.field.taken .num { color: var(--c); }
+.field.mine { background: var(--plate-2); }
+.field.off .who { color: var(--muted); }
+.field:disabled { cursor: default; }
+.fields-display { display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; line-height: 1.2; }
+
+/* Spielauswahl */
+.games { display: flex; flex-direction: column; gap: 6px; }
+.game-row {
+  font: inherit; color: var(--text); text-align: left; cursor: pointer; width: 100%;
+  background: var(--plate); border: 0; border-left: 6px solid var(--line); border-radius: 6px; padding: 12px 14px; min-height: 56px;
+}
+.game-row strong { display: block; font-size: 17px; }
+.game-row.on { border-left-color: var(--me); background: var(--plate-2); }
+.game-row span { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.settings { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 12px; }
+.settings label { font-size: 14px; color: var(--muted); }
+.select { font: inherit; color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px; min-width: 0; }
+.ai-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ai-pick { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+details.manage summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.host-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.host-row .grow { flex: 1; min-width: 0; }
+
+/* Spielerliste (verwalten, Zuschauer, Admin) */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.list li { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.dot { width: 14px; height: 14px; border-radius: 3px; flex: none; display: inline-block; }
+.list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list .off .name { color: var(--muted); }
+.badge { font-size: 13px; padding: 2px 8px; border-radius: 6px; background: var(--plate-2); color: var(--muted); }
+.badge.ok { color: var(--ok); }
+.badge.host { color: var(--warn); }
+#queue { font-size: 14px; color: var(--muted); }
+#queue:empty { display: none; }
+
+/* Platzwahl: der Tisch von oben, die Statusanzeige sitzt im Norden */
+.seat-title { margin: 8px 0 0; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.table-map {
+  display: grid; gap: 6px; grid-template-columns: 1fr 2.8fr 1fr; grid-template-rows: auto auto auto;
+  grid-template-areas: ". n ." "w t e" ". s .";
+}
+.table-map .surface {
+  grid-area: t; aspect-ratio: 14 / 11; border-radius: 6px; background-color: var(--ink);
+  background-image: radial-gradient(circle at center, #2a3148 18%, transparent 22%);
+  background-size: 7.14% 9.09%; display: flex; justify-content: center;
+}
+.table-map .surface span { align-self: flex-start; margin-top: 6px; font-size: 11px; color: var(--muted); background: var(--ink); padding: 0 6px; height: fit-content; }
+.seat {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; min-height: 64px; min-width: 0;
+  background: var(--plate); border: 2px dashed var(--line); border-radius: 8px; padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; overflow: hidden;
+}
+.seat .tag { font-size: 12px; font-weight: 400; color: var(--muted); }
+.seat.taken { border: 0; background: var(--c); color: var(--ink); cursor: default; }
+.seat.taken .tag { color: var(--ink); }
+.seat.ai { cursor: pointer; }
+.seat:disabled { cursor: default; }
+.seat[data-seat="N"] { grid-area: n; } .seat[data-seat="S"] { grid-area: s; }
+.seat[data-seat="W"] { grid-area: w; } .seat[data-seat="E"] { grid-area: e; }
+.waiting { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.waiting li { display: flex; align-items: center; gap: 6px; font-size: 14px; background: var(--plate); padding: 4px 10px; border-radius: 6px; }
+
+/* Spieleabend */
+.eve-next { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+.eve-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.eve-pick label { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.eve-pick input { width: 22px; height: 22px; accent-color: var(--me); }
+.eve-pick .hint { margin: 0 0 0 auto; }
+
+/* Turnier */
+.tour-next { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: 600; margin: 4px 0 12px; flex-wrap: wrap; }
+.tour-next .vs { color: var(--muted); font-weight: 400; font-size: 14px; }
+.tour-next .who { display: flex; align-items: center; gap: 8px; }
+.tour-next .score { font-variant-numeric: tabular-nums; color: var(--muted); }
+.tour-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+.tour-table th { font-weight: 400; color: var(--muted); font-size: 13px; text-align: right; padding: 2px 4px; }
+.tour-table td { text-align: right; padding: 7px 4px; border-top: 1px solid var(--line); }
+.tour-table .l { text-align: left; }
+.tour-table .who { display: flex; align-items: center; gap: 8px; }
+.tour-table tr.me td { font-weight: 800; }
+.tour-table tr.gone td { opacity: .45; text-decoration: line-through; }
+.tour-matches { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.tour-matches li.now { font-weight: 800; }
+.tour-matches li.done { color: var(--muted); }
+.tour-matches .win { color: var(--text); font-weight: 600; }
+
+/* Toasts */
+#toasts {
+  position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; z-index: 10;
+}
+.toast {
+  max-width: 488px; width: 100%; padding: 12px 14px; border-radius: 8px;
+  background: var(--plate-2); color: var(--text);
+  animation: toast-in .2s ease-out;
+}
+.toast.warn { background: color-mix(in srgb, var(--warn) 30%, var(--plate)); }
+.toast.error { background: color-mix(in srgb, var(--bad) 40%, var(--plate)); }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
+
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--me); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner, .toast { animation: none; }
+}
+
+/* Spielansicht */
+.view.game { min-height: calc(100dvh - 90px); }
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.game-host { display: flex; gap: 8px; }
+.game-host[hidden] { display: none; }
+.game-stage { position: relative; flex: 1; display: flex; flex-direction: column; }
+#game-root { flex: 1; display: flex; flex-direction: column; }
+.game-overlay {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 2;
+  font-size: 96px; font-weight: 800; color: var(--text);
+  background: color-mix(in srgb, var(--ink) 80%, transparent); border-radius: var(--radius);
+}
+.game-overlay[hidden], .game-result[hidden] { display: none; }
+.game-overlay.pause { font-size: 16px; font-weight: 400; background: color-mix(in srgb, var(--ink) 92%, transparent); }
+.pause-box { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 20px; width: 100%; max-width: 360px; }
+.pause-box p { margin: 0; font-size: 17px; }
+.pause-title { font-size: 44px; font-weight: 800; }
+.game-result {
+  position: absolute; left: 0; right: 0; top: 30%; z-index: 3; text-align: center;
+  background: var(--me); color: var(--ink); border-radius: 14px; padding: 22px;
+}
+.result-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+
+.footer-links { text-align: center; }
+.footer-links a { color: var(--muted); }
+
+/* Beta-Test 14.11.: „Weiter als …“, Tauschanfrage, Vibration testen */
+.card[hidden] { display: none; }
+.resume, .swap-ask { border-left: 6px solid var(--c, var(--line)); display: grid; gap: 10px; }
+.resume p, .swap-ask p { margin: 0; }
+.swap-ask { position: sticky; top: 8px; z-index: 5; box-shadow: 0 6px 24px rgb(0 0 0 / 0.5); }
+.swap-ask .row { display: flex; gap: 8px; }
+.swap-ask .grow { flex: 1; }
+.field.taken[data-swap] { cursor: pointer; }
+.btn.vibe-test { justify-self: start; background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.btn.vibe-test[hidden] { display: none; }

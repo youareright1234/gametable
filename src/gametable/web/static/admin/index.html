@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>GameTable verwalten</title>
+  <link rel="stylesheet" href="/static/shell.css">
+  <link rel="stylesheet" href="/static/admin/admin.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="/static/logo.svg" alt="GameTable"></div>
+    <a class="pill" href="/">Zum Tisch</a>
+  </header>
+
+  <main class="view">
+    <!-- Anmelden -->
+    <section id="login" class="stack" hidden>
+      <div class="card">
+        <div class="label">Anmelden, um den Tisch zu verwalten</div>
+        <p class="hint">Die PIN erscheint auf der Statusanzeige am Tisch – so ist sicher, dass du davor stehst.</p>
+        <button id="pin-show" class="btn" type="button">PIN auf der Anzeige zeigen</button>
+        <form id="login-form" class="pw">
+          <input id="pin" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN" autocomplete="one-time-code" required>
+          <button class="btn primary" type="submit">Anmelden</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Übersicht -->
+    <section id="dash" class="stack" hidden>
+      <div class="card">
+        <div class="label">Tisch</div>
+        <div id="table-info"></div>
+        <button id="quit" class="btn" type="button" hidden>Laufendes Spiel abbrechen</button>
+      </div>
+
+      <div class="card">
+        <div class="label">Spieler</div>
+        <ul id="members" class="list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="label">Helligkeit und Ton</div>
+        <div class="sliders">
+          <label for="brightness">LED-Matrix</label>
+          <input id="brightness" type="range" min="0" step="0.05">
+          <output id="brightness-v"></output>
+          <label for="contrast">Statusanzeige</label>
+          <input id="contrast" type="range" min="0" max="15" step="1">
+          <output id="contrast-v"></output>
+          <label for="volume">Lautstärke</label>
+          <input id="volume" type="range" min="0" max="1" step="0.05">
+          <output id="volume-v"></output>
+        </div>
+        <p class="hint">Bleibt nach einem Neustart erhalten. Weiße Flächen begrenzt das Strombudget unabhängig vom Regler.</p>
+      </div>
+
+      <div class="card">
+        <div class="label">Animationen, wenn niemand spielt</div>
+        <ul id="anims" class="anims"></ul>
+        <div class="anim-opts">
+          <label for="interval">Wechsel alle</label>
+          <select id="interval" class="select">
+            <option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option>
+            <option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option>
+            <option value="1800">30 min</option>
+          </select>
+          <label class="check"><input type="checkbox" id="shuffle"> zufällige Reihenfolge</label>
+        </div>
+        <p id="anim-now" class="hint"></p>
+      </div>
+
+      <div class="card">
+        <div class="label">Spiele-Demo</div>
+        <label class="check"><input type="checkbox" id="demo-on"> Spiele zeigen, wenn der Tisch leer steht</label>
+        <div class="anim-opts">
+          <label for="demo-wait">Start nach</label>
+          <select id="demo-wait" class="select">
+            <option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option>
+            <option value="30">30 min</option><option value="60">1 Stunde</option>
+          </select>
+          <button id="demo-show" class="btn small" type="button">Jetzt zeigen</button>
+        </div>
+        <p id="demo-now" class="hint"></p>
+      </div>
+
+      <div class="card">
+        <div class="label">Bewertungen vom Testabend</div>
+        <p id="fb-count" class="hint fb-count">Noch nicht geladen.</p>
+        <div class="row">
+          <button id="fb-load" class="btn" type="button">Auswertung aktualisieren</button>
+          <button id="fb-csv" class="btn" type="button">CSV für Excel</button>
+        </div>
+        <div id="fb-summary" class="fb-summary"></div>
+        <button id="fb-clear" class="btn small" type="button">Alle Bewertungen löschen</button>
+        <p class="hint">Den Bogen öffnen die Spieler über „Tisch bewerten“ in der Lobby oder unter <a href="/bewerten" target="_blank">/bewerten</a>.</p>
+      </div>
+
+      <div class="card">
+        <div class="label">System</div>
+        <dl id="system" class="kv"></dl>
+      </div>
+
+      <div class="card">
+        <div class="label">WLAN</div>
+        <div id="net-info"></div>
+        <div class="row">
+          <a class="btn" href="/portal">WLAN-Einstellungen</a>
+          <a class="btn" href="/print" target="_blank">QR-Karte drucken</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Ein / Aus</div>
+        <p id="power-hint" class="hint"></p>
+        <div class="row">
+          <button id="reboot" class="btn" type="button">Neu starten</button>
+          <button id="poweroff" class="btn danger" type="button">Herunterfahren</button>
+        </div>
+        <p class="hint">Erst ausschalten, wenn die Matrix dunkel ist (etwa 30 s), dann den Stecker ziehen.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/static/admin/admin.js"></script>
+</body>
+</html>

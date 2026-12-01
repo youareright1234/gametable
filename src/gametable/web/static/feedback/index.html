@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>GameTable bewerten</title>
+  <link rel="stylesheet" href="/static/shell.css">
+  <link rel="stylesheet" href="/static/feedback/feedback.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="/static/logo.svg" alt="GameTable"></div>
+    <span id="saved" class="pill" aria-live="polite">noch leer</span>
+  </header>
+
+  <main>
+    <section class="view">
+      <div class="fb-intro">
+        <h1>Bewerte den Tisch</h1>
+        <p>Danke, dass du heute Versuchskaninchen spielst. Der Tisch ist noch in der Beta. Er darf Fehler machen, und du darfst sie finden.</p>
+        <p class="hint">Etwa 10 Minuten. Ehrliche Kritik ist ausdrücklich erwünscht. Lob nehmen wir auch, aber daraus lernen wir weniger.
+          Alles wird sofort gespeichert. Du kannst den Bogen später wieder öffnen und ergänzen, etwa wenn dir noch ein Fehler begegnet.</p>
+        <div id="progress" class="fb-progress" aria-hidden="true"><span></span></div>
+      </div>
+      <nav id="toc" class="fb-toc" aria-label="Abschnitte"></nav>
+      <div id="form" class="stack"><p class="hint">Fragebogen wird geladen …</p></div>
+      <div class="fb-done card">
+        <button id="done" class="btn big primary" type="button">Fertig – abschicken</button>
+        <p id="done-hint" class="hint">Abschicken heißt nur: alles gespeichert. Du kannst trotzdem jederzeit weiterschreiben.</p>
+      </div>
+      <p class="hint footer-links"><a href="/">Zurück zum Tisch</a></p>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/static/feedback/feedback.js"></script>
+</body>
+</html>

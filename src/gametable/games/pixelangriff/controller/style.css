@@ -1,0 +1,46 @@
+.pxa { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+
+.pxa-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pxa-box { background: var(--plate); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.pxa-k { font-size: 12px; color: var(--muted, #a7afc4); }
+.pxa-v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pxa-score, .pxa-lives { color: var(--me); }
+
+/* Die ganze Fläche ist die Steuerung – keine Knöpfe, die man treffen muss */
+.pxa-pad {
+  position: relative; flex: 1; min-height: 50dvh; overflow: hidden; display: flex;
+  background: var(--plate); border-radius: 18px; border: 2px solid color-mix(in srgb, var(--me) 40%, transparent);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pxa-pad.mine { background: color-mix(in srgb, var(--me) 18%, var(--plate)); border-color: var(--me); }
+.pxa-pad.idle { opacity: .55; }
+
+.pxa-hint {
+  margin: auto; text-align: center; color: var(--muted, #a7afc4); display: flex; flex-direction: column;
+  gap: 8px; padding: 20px; pointer-events: none;
+}
+.pxa-big { color: var(--text, #fff); font-size: 26px; }
+/* Ring und Knopf zeigen, wo der Daumen gerade ist (nur zur Orientierung) */
+.pxa-ring {
+  position: absolute; width: 112px; height: 112px; transform: translate(-50%, -50%); pointer-events: none;
+  border-radius: 50%; border: 2px solid color-mix(in srgb, var(--me) 60%, transparent);
+}
+.pxa-ring[hidden] { display: none; }
+.pxa-knob {
+  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--me); transform: translate(-50%, -50%);
+}
+
+.pxa-auto {
+  font: inherit; color: inherit; padding: 12px; border-radius: 12px; cursor: pointer;
+  background: var(--plate); border: 2px solid color-mix(in srgb, var(--me) 40%, transparent);
+}
+.pxa-auto[aria-pressed="true"] b { color: var(--me); }
+.pxa-auto[aria-pressed="false"] b { color: var(--muted, #a7afc4); }
+
+.pxa-table { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.pxa-table li { display: flex; align-items: center; gap: 8px; }
+.pxa-table li.me { font-weight: 700; }
+.pxa-table li.act::after { content: "spielt"; font-size: 12px; color: var(--muted, #a7afc4); }
+.pxa-table b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pxa-c { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }

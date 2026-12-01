@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>GameTable</title>
+  <link rel="stylesheet" href="/static/shell.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="/static/logo.svg" alt="GameTable"></div>
+    <div id="conn" class="pill wait" hidden>verbinde …</div>
+  </header>
+
+  <main>
+    <section id="view-start" class="view" hidden>
+      <div id="start-notice" class="banner" hidden></div>
+      <div id="start-webview" class="banner warn stack" hidden></div>
+      <div class="hero">
+        <img src="/static/logo.svg" alt="GameTable">
+        <p>Der Tisch leuchtet, dein Handy ist der Controller.</p>
+        <p id="start-info" class="hint">Schaue, wer am Tisch sitzt …</p>
+      </div>
+      <div id="start-resume" class="card resume" hidden>
+        <p>Warst du eben schon am Tisch? Dann geht es hier mit deiner Nummer weiter.</p>
+        <button id="start-resume-btn" class="btn big primary" type="button"></button>
+        <p class="hint">Sonst unten neu anmelden.</p>
+      </div>
+      <form id="start-form" class="stack">
+        <div>
+          <label class="label" for="start-name">Dein Name</label>
+          <input id="start-name" class="input" maxlength="12" autocomplete="nickname" enterkeyhint="go" spellcheck="false"
+                 placeholder="z. B. Anna">
+        </div>
+        <button id="start-join" class="btn big primary" type="submit">Am Tisch anmelden</button>
+      </form>
+      <p class="hint footer-links"><a href="/admin">Tisch verwalten</a> · <a href="/portal">WLAN einrichten</a></p>
+    </section>
+
+    <section id="view-connecting" class="view center" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Verbinde mit dem Tisch …</p>
+    </section>
+
+    <section id="view-message" class="view center" hidden>
+      <h2 id="msg-title"></h2>
+      <p id="msg-text"></p>
+      <button id="msg-action" class="btn"></button>
+    </section>
+
+    <section id="view-game" class="view game" hidden>
+      <div class="game-bar">
+        <strong id="game-name"></strong>
+        <div id="game-host" class="game-host" hidden>
+          <button id="game-pause" class="btn primary">⏸ Pause</button>
+          <button id="game-quit" class="btn small">Spiel beenden</button>
+        </div>
+      </div>
+      <div class="game-stage">
+        <div id="game-root"></div>
+        <div id="game-overlay" class="game-overlay" hidden></div>
+        <div id="game-result" class="game-result" hidden></div>
+      </div>
+    </section>
+
+    <section id="view-spectate" class="view" hidden>
+      <div class="banner">Gerade läuft <strong id="spec-game">ein Spiel</strong>. Du schaust zu und spielst in der nächsten Runde mit, sobald eine Nummer frei ist.</div>
+      <div class="card">
+        <div class="label">Spielstand</div>
+        <ul id="spec-scores" class="list"></ul>
+      </div>
+    </section>
+
+    <section id="view-tournament" class="view" hidden>
+      <div class="banner"><strong id="tour-title"></strong> <span id="tour-progress"></span></div>
+      <div class="card" id="tour-next-card">
+        <div class="label" id="tour-next-label"></div>
+        <div id="tour-next" class="tour-next"></div>
+        <button id="tour-ready" class="btn big primary" hidden></button>
+        <p id="tour-hint" class="hint"></p>
+      </div>
+      <div class="card" id="tour-final" hidden>
+        <div class="result-title" id="tour-final-title"></div>
+        <button id="tour-back" class="btn big">Zurück zur Lobby</button>
+      </div>
+      <div class="card">
+        <div class="label">Tabelle</div>
+        <table class="tour-table">
+          <thead><tr><th>#</th><th class="l">Name</th><th title="Siege">S</th><th title="Unentschieden">U</th><th title="Niederlagen">N</th><th>Punkte</th></tr></thead>
+          <tbody id="tour-table"></tbody>
+        </table>
+        <p class="hint">Gewertet wird nach Siegen, bei Gleichstand nach Punkten aus allen Partien.</p>
+      </div>
+      <div class="card">
+        <div class="label">Spielplan</div>
+        <ol id="tour-matches" class="tour-matches"></ol>
+      </div>
+      <button id="tour-quit" class="btn" hidden>Turnier beenden</button>
+    </section>
+
+    <section id="view-evening" class="view" hidden>
+      <h1 class="seat-title" id="eve-title">Spieleabend</h1>
+      <p id="eve-progress" class="hint"></p>
+      <div class="card" id="eve-last" hidden></div>
+      <div class="card">
+        <div class="label">Gesamtstand</div>
+        <table class="tour-table">
+          <thead><tr><th>#</th><th class="l">Name</th><th>Punkte</th></tr></thead>
+          <tbody id="eve-table"></tbody>
+        </table>
+        <p class="hint">Je Spiel gibt es Platzpunkte: 4 für den Ersten, dann 2, 1 und 0.</p>
+      </div>
+      <div class="card" id="eve-next-card">
+        <div class="label">Als Nächstes</div>
+        <div id="eve-next" class="eve-next"></div>
+        <button id="eve-start" class="btn big primary" hidden>Nächstes Spiel starten</button>
+        <p id="eve-hint" class="hint"></p>
+      </div>
+      <div class="card" id="eve-final" hidden>
+        <div class="result-title" id="eve-final-title"></div>
+        <button id="eve-back" class="btn big">Zurück zur Lobby</button>
+      </div>
+      <ol id="eve-plan" class="tour-matches"></ol>
+      <button id="eve-end" class="btn" hidden>Spieleabend beenden</button>
+    </section>
+
+    <section id="view-seating" class="view" hidden>
+      <h1 id="seat-title" class="seat-title"></h1>
+      <p id="seat-hint" class="hint"></p>
+      <div id="seat-map" class="table-map"></div>
+      <button id="seat-confirm" class="btn big primary">Ich stehe hier</button>
+      <ul id="seat-waiting" class="waiting"></ul>
+      <button id="seat-cancel" class="btn" hidden>Zurück zur Spielauswahl</button>
+    </section>
+
+    <section id="view-lobby" class="view" hidden>
+      <div id="banner" class="banner" hidden></div>
+      <div id="swap-ask" class="card swap-ask" hidden>
+        <p id="swap-ask-text"></p>
+        <div class="row">
+          <button id="swap-yes" class="btn primary grow">Ja, tauschen</button>
+          <button id="swap-no" class="btn grow">Nein</button>
+        </div>
+      </div>
+
+      <div id="plate" class="plate">
+        <div id="plate-number" class="plate-number"></div>
+        <div id="plate-role" class="plate-role"></div>
+        <input id="name" class="input" maxlength="12" autocomplete="nickname" enterkeyhint="done" spellcheck="false" aria-label="Dein Name">
+      </div>
+
+      <div id="colors" class="swatches" aria-label="Deine Farbe"></div>
+      <button id="vibe-test" class="btn small vibe-test" type="button" hidden>Vibration testen</button>
+
+      <h2 class="section">Wer ist am Tisch?</h2>
+      <div id="fields" class="fields"></div>
+      <p id="fields-hint" class="hint"></p>
+      <div id="queue"></div>
+
+      <h2 class="section" id="game-title">Spiel</h2>
+      <div id="game-area"></div>
+
+      <a class="btn rate" href="/bewerten" target="_blank" rel="noopener">Tisch bewerten – Beta-Test</a>
+      <button id="leave" class="btn leave">Tisch verlassen</button>
+      <p class="hint footer-links"><a href="/admin">Tisch verwalten</a> · <a href="/portal">WLAN einrichten</a></p>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

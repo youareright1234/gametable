@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameTable Latenz</title>
+  <link rel="stylesheet" href="/static/shell.css">
+  <style>
+    .grid { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-variant-numeric: tabular-nums; }
+    .grid .v { text-align: right; font-weight: 600; }
+    .total { font-size: 28px; font-weight: 800; }
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="bar"><div class="brand">Latenz-Messung</div><div id="conn" class="pill wait">verbinde …</div></header>
+  <main class="view">
+    <div class="card">
+      <div class="label">Geschätzt: Fingertipp → LED</div>
+      <div id="total" class="total">–</div>
+      <p class="hint">Ziel &lt; 50 ms. Summe aus Browser (≈ 10 ms angenommen), halber Funk-Rundlauf und Server → LED (Median).</p>
+    </div>
+    <div class="card">
+      <div class="label">WLAN-Rundlauf (WebSocket-Ping, 5 pro Sekunde)</div>
+      <div class="grid">
+        <span>Median</span><span id="rtt50" class="v">–</span>
+        <span>95 %</span><span id="rtt95" class="v">–</span>
+        <span>Maximum</span><span id="rttmax" class="v">–</span>
+        <span>Messungen</span><span id="rttn" class="v">0</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Server: Eingabe angekommen → LED geschrieben</div>
+      <div class="grid">
+        <span>Median</span><span id="srv50" class="v">–</span>
+        <span>95 %</span><span id="srv95" class="v">–</span>
+        <span>Matrix-FPS</span><span id="fps" class="v">–</span>
+        <span>SPI-Schreibzeit</span><span id="write" class="v">–</span>
+      </div>
+      <p class="hint">Werte gibt es nur während eines Spiels, in dem auf einem anderen Handy gesteuert wird.</p>
+    </div>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const rtts = [];
+    let srv50 = null;
+    const pct = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
+    const ms = (v) => (v == null ? "–" : `${v.toFixed(1)} ms`);
+
+    function update() {
+      if (rtts.length) {
+        $("rtt50").textContent = ms(pct(rtts, 0.5));
+        $("rtt95").textContent = ms(pct(rtts, 0.95));
+        $("rttmax").textContent = ms(Math.max(...rtts));
+        $("rttn").textContent = rtts.length;
+      }
+      if (rtts.length && srv50 != null) {
+        const total = 10 + pct(rtts, 0.5) / 2 + srv50;
+        const el = $("total");
+        el.textContent = `≈ ${Math.round(total)} ms`;
+        el.className = `total ${total < 50 ? "ok" : total < 70 ? "warn" : "bad"}`;
+      }
+    }
+
+    function connect() {
+      const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/latency/ws`);
+      let timer;
+      ws.onopen = () => {
+        $("conn").textContent = "verbunden"; $("conn").className = "pill ok";
+        timer = setInterval(() => ws.send(JSON.stringify({ c: performance.now() })), 200);
+      };
+      ws.onmessage = (ev) => {
+        const d = JSON.parse(ev.data);
+        rtts.push(performance.now() - d.c);
+        if (rtts.length > 300) rtts.shift();
+        update();
+      };
+      ws.onclose = () => {
+        clearInterval(timer);
+        $("conn").textContent = "getrennt"; $("conn").className = "pill bad";
+        setTimeout(connect, 1000);
+      };
+    }
+
+    async function poll() {
+      try {
+        const st = await (await fetch("/api/stats")).json();
+        const lat = st.matrix.input_to_led_ms;
+        srv50 = lat ? lat.p50 : null;
+        $("srv50").textContent = lat ? `${lat.p50} ms` : "–";
+        $("srv95").textContent = lat ? `${lat.p95} ms` : "–";
+        $("fps").textContent = st.matrix.fps;
+        $("write").textContent = `${st.matrix.write_ms} ms`;
+        update();
+      } catch { /* nächster Versuch */ }
+    }
+
+    connect();
+    poll();
+    setInterval(poll, 2000);
+  </script>
+</body>
+</html>

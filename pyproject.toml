@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gametable"
+version = "0.3.0"
+description = "Partyspiel-Konsole auf dem Raspberry Pi mit LED-Matrix-Tisch"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.6",
+    "segno>=1.6",                # QR-Codes für die Druckkarte, ohne weitere Abhängigkeiten
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+audio = ["pygame>=2.5"]        # Ton am Tisch (Backend "device")
+
+[project.scripts]
+gametable-core = "gametable.__main__:main"
+gametable-netd = "gametable.netd.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Nicht-Python-Dateien, die mitinstalliert werden müssen (Release nach /opt/gametable)
+gametable = ["web/static/**/*", "games/*/controller/**/*", "games/*/sounds/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
